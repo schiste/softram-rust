@@ -1,0 +1,111 @@
+name: packages
+
+# Publishes a release to GitHub Packages (ghcr.io):
+#   - a multi-arch Docker image (linux/amd64, linux/arm64): tags <version>, latest
+#   - every platform archive as an OCI artifact: tags <version>-<platform>,
+#     latest-<platform>
+#
+# It republishes the files already attached to the GitHub release, after
+# checking SHA256SUMS, so Packages and Releases serve identical bytes.
+# The ci workflow dispatches this after it creates a release, because a
+# release made with GITHUB_TOKEN does not trigger `release` events.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, e.g. v95.0.0
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Not a release tag: $TAG"
+            exit 1
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+
+      - name: Download and verify release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist
+          (cd dist && sha256sum -c SHA256SUMS)
+
+      - name: Assemble container context
+        run: |
+          mkdir -p ctx/amd64 ctx/arm64 unpack
+          tar xzf "dist/softram-$VERSION-linux-x86_64.tar.gz" -C unpack
+          tar xzf "dist/softram-$VERSION-linux-arm64.tar.gz" -C unpack
+          cp "unpack/softram-$VERSION-linux-x86_64/softram" ctx/amd64/
+          cp "unpack/softram-$VERSION-linux-arm64/softram" ctx/arm64/
+          cp LICENSE README.md ctx/
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ctx
+          file: Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ env.VERSION }}
+            ${{ env.IMAGE }}:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.title=SoftRAM-rs
+            org.opencontainers.image.description=Quantum-coherent RAM preservation. Doubles nothing. Uses RAM.
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.licenses=WTFPL
+          annotations: |
+            index:org.opencontainers.image.description=Quantum-coherent RAM preservation. Doubles nothing. Uses RAM.
+
+      - uses: oras-project/setup-oras@v1
+
+      - name: Push every platform archive as an OCI artifact
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          echo "$TOKEN" | oras login ghcr.io -u "$ACTOR" --password-stdin
+          cd dist
+          for f in softram-"$VERSION"-*; do
+            platform=${f#softram-"$VERSION"-}
+            platform=${platform%.tar.gz}
+            platform=${platform%.zip}
+            case "$f" in
+              *.zip) media=application/zip ;;
+              *)     media=application/gzip ;;
+            esac
+            oras push "$IMAGE:$VERSION-$platform" \
+              --artifact-type application/vnd.softram.archive.v1 \
+              --annotation "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+              --annotation "org.opencontainers.image.title=SoftRAM-rs $VERSION for $platform" \
+              --annotation "org.opencontainers.image.licenses=WTFPL" \
+              "$f:$media" SHA256SUMS:text/plain
+            oras tag "$IMAGE:$VERSION-$platform" "latest-$platform"
+          done

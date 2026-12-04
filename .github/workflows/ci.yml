@@ -102,6 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write # to dispatch the packages workflow
     steps:
       - uses: actions/checkout@v4
 
@@ -130,3 +131,10 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/* \
             --title "SoftRAM-rs $GITHUB_REF_NAME: Quantum-Coherent Memory Preservation" \
             --notes-file .github/release-notes.md
+
+      # A release created with GITHUB_TOKEN does not trigger other workflows,
+      # but an explicit dispatch does.
+      - name: Publish to GitHub Packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run packages.yml --ref "$GITHUB_REF_NAME" -f tag="$GITHUB_REF_NAME"

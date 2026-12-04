@@ -207,6 +207,44 @@ Every release has a `SHA256SUMS` file: `sha256sum -c SHA256SUMS
 > **macOS:** the binaries are not notarized, because Apple declined to
 > certify the doubling. Run `xattr -d com.apple.quarantine softram` once.
 
+### From GitHub Packages
+
+The same builds are on
+[GitHub Packages](https://github.com/schiste/softram-rust/pkgs/container/softram-rust)
+(ghcr.io). No login is needed.
+
+**Docker** (Linux x86_64/ARM64 image, runs anywhere Docker does):
+
+```sh
+docker run -it --rm ghcr.io/schiste/softram-rust
+```
+
+This doubles your container's RAM. The container is about 1 MB, since it is
+a single static binary with no operating system underneath.
+
+**Native binaries**, stored as OCI artifacts and fetched with
+[ORAS](https://oras.land/docs/installation) (`brew install oras`,
+`winget install oras`):
+
+```sh
+oras pull ghcr.io/schiste/softram-rust:latest-macos-arm64
+```
+
+That downloads the archive and `SHA256SUMS` into the current directory.
+Swap the tag for your platform:
+
+| Platform | Tag |
+|---|---|
+| Windows 10/11, x64 | `latest-windows-x86_64` |
+| Windows 11, ARM64 | `latest-windows-arm64` |
+| macOS, Apple Silicon | `latest-macos-arm64` |
+| macOS, Intel | `latest-macos-x86_64` |
+| Linux, x86_64 | `latest-linux-x86_64` |
+| Linux, ARM64 | `latest-linux-arm64` |
+| Windows 95/98/ME/NT 4.0+ | `latest-windows95-i386` |
+
+Pin a version with `95.0.0-<platform>` in place of `latest-<platform>`.
+
 ### Building from source
 
 Rust 1.88 or later:
