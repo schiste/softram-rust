@@ -1,5 +1,3 @@
-<img width="1884" height="1048" alt="image" src="https://github.com/user-attachments/assets/b91ef408-e4b7-44e1-9799-5ba596b502d1" /><div align="center">
-
 # SoftRAM-rs
 
 ### Quantum-Coherent Memory Preservation via Placebo-Entangled Page Lattices
