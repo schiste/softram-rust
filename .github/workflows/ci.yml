@@ -60,7 +60,7 @@ jobs:
           rm -rf "$NAME"
           ls -l
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: softram-${{ matrix.name }}
           path: dist/*
@@ -89,7 +89,7 @@ jobs:
           sed 's/$/\r/' LICENSE > "dist/$NAME/LICENSE.TXT"
           (cd dist && zip -9 -r "$NAME.zip" "$NAME" && rm -rf "$NAME" && ls -l)
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: softram-windows95
           path: dist/*
