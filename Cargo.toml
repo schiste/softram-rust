@@ -1,0 +1,29 @@
+[package]
+name = "softram-rs"
+version = "95.0.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Quantum-coherent RAM preservation for Windows 95 through Windows 11, macOS and Linux. Doubles nothing. Uses RAM."
+license = "WTFPL"
+repository = "https://github.com/schiste/softram-rust"
+homepage = "https://github.com/schiste/softram-rust"
+readme = "README.md"
+keywords = ["ram", "memory", "parody", "windows-95", "tui"]
+categories = ["command-line-utilities", "memory-management"]
+
+[[bin]]
+name = "softram"
+path = "src/main.rs"
+
+[dependencies]
+rand = "0.10.4"
+ratatui = "0.30"
+# Only the memory probe; skip disk/network/gpu/component/user backends.
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

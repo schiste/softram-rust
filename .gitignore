@@ -1,0 +1,5 @@
+/target
+/win95/build
+/dist
+# Local tool state, not part of the project
+/.aethyme
