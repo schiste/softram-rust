@@ -1,4 +1,4 @@
-<div align="center">
+<img width="1884" height="1048" alt="image" src="https://github.com/user-attachments/assets/b91ef408-e4b7-44e1-9799-5ba596b502d1" /><div align="center">
 
 # SoftRAM-rs
 
@@ -16,6 +16,7 @@
 Bidirectional Heap Superposition for every operating system from 1995 on.*
 
 </div>
+<img width="1884" height="1048" alt="image" src="https://github.com/user-attachments/assets/27dd2d14-ab48-42ac-a033-a291fee970c9" />
 
 ---
 
