@@ -16,6 +16,10 @@ on:
       tag:
         description: Release tag to publish, e.g. v95.0.0
         required: true
+      dry_run:
+        description: Build everything but push nothing (tests the workflow safely)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -71,7 +75,7 @@ jobs:
           context: ctx
           file: Dockerfile
           platforms: linux/amd64,linux/arm64
-          push: true
+          push: ${{ !inputs.dry_run }}
           tags: |
             ${{ env.IMAGE }}:${{ env.VERSION }}
             ${{ env.IMAGE }}:latest
@@ -86,7 +90,14 @@ jobs:
 
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
 
+      - name: "Dry run: check ORAS works, push nothing"
+        if: inputs.dry_run
+        run: |
+          oras version
+          ls -l dist
+
       - name: Push every platform archive as an OCI artifact
+        if: ${{ !inputs.dry_run }}
         env:
           TOKEN: ${{ github.token }}
           ACTOR: ${{ github.actor }}
