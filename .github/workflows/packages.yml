@@ -84,7 +84,7 @@ jobs:
           annotations: |
             index:org.opencontainers.image.description=Quantum-coherent RAM preservation. Doubles nothing. Uses RAM.
 
-      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6 # v1.2.4
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
 
       - name: Push every platform archive as an OCI artifact
         env:
