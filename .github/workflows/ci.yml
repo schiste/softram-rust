@@ -30,7 +30,7 @@ jobs:
           - { name: windows-x86_64, os: windows-latest,   target: x86_64-pc-windows-msvc,     test: true,  ext: ".exe" }
           - { name: windows-arm64,  os: windows-11-arm,   target: aarch64-pc-windows-msvc,    test: true,  ext: ".exe" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - if: matrix.musl
         run: sudo apt-get update && sudo apt-get install -y musl-tools
@@ -70,7 +70,7 @@ jobs:
     name: windows-95 (Rust -> C89 -> MinGW)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-i686 binutils-mingw-w64-i686 zip
 
@@ -104,7 +104,7 @@ jobs:
       contents: write
       actions: write # to dispatch the packages workflow
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Tag must match Cargo.toml version
         run: |
